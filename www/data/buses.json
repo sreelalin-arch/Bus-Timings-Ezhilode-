@@ -126,7 +126,10 @@
     "taliparamba"
    ]
   },
-  "lastUpdated": "30 Nov 2026"
+  "lastUpdated": "30 Nov 2026",
+  "author": "Sreelal Sreedharan",
+  "copyright": "(c) 2026 Sreelal Sreedharan. All rights reserved.",
+  "project": "github.com/sreelalin-arch/ezhilode-bus-timings"
  },
  "buses": [
   {

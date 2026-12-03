@@ -6,7 +6,7 @@
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#010b24",
- "theme_color": "#030c30",
+ "theme_color": "#0b0c0e",
  "icons": [
   {
    "src": "icons/icon-192.png",
@@ -26,5 +26,6 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "description": "Designed by Sreelal Sreedharan"
 }

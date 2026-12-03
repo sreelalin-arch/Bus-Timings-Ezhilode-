@@ -1,3 +1,4 @@
+/*! Ezhilode Bus Timings | Designed & developed by Sreelal Sreedharan | (c) 2026 | github.com/sreelalin-arch/ezhilode-bus-timings. All rights reserved. */
 function startApp(D){
   var $=function(i){return document.getElementById(i)};
   var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -5,6 +6,7 @@ function startApp(D){
   var fmt=function(t){var m=mins(t),h=Math.floor(m/60),mm=m%60,ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+(mm<10?'0':'')+mm+' '+ap};
   var M=D.meta||{},buses=D.buses,pa=M.placeAliases||{},ba=M.busNameAliases||{},SD=M.sides||[],SM=M.placeSides||{};
   var name={};SD.forEach(function(s){name[s.id]=s});
+  var SC={mathamangalam:'#9aa0aa',pazhayangadi:'#22c55e',kannur:'#f59e0b',payyanur:'#a15cff',kunchimangalam:'#14b8a6',parassini:'#7c8cff',taliparamba:'#f472b6'};
   var L=function(s){return name[s]?name[s].en:s};
   buses.forEach(function(b){
     b.places=b.places.map(function(p){return pa[p]||p});
@@ -14,6 +16,9 @@ function startApp(D){
   });
   var view='',lastMin=-1;
   $('upd').textContent=M.lastUpdated||'';
+  var AUTHOR=['Sreelal','Sreedharan'].join(' ');
+  $('credit').textContent='App designed by '+AUTHOR;
+  if(window.console&&console.info)console.info('Ezhilode Bus Timings - designed by '+AUTHOR);
 
   // clock (India time) drawn as seven-segment digits
   var SEG={0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'};
@@ -26,13 +31,23 @@ function startApp(D){
   }
   function parts(){var v=$('now').value;if(v){var a=v.split(':');return {h:+a[0],m:+a[1],s:0}}return clockNow()}
   function nowMins(){var c=parts();return c.h*60+c.m}
-  function tick(force){
-    var c=parts(),p=function(x){return (x<10?'0':'')+x},hs=p(c.h%12||12),ms=p(c.m),ss=p(c.s);
+  var ck=null;
+  function setDate(){
     var wd,ds;try{var T={timeZone:'Asia/Kolkata'};wd=new Intl.DateTimeFormat('en-GB',Object.assign({weekday:'long'},T)).format(new Date());ds=new Intl.DateTimeFormat('en-GB',Object.assign({day:'numeric',month:'long',year:'numeric'},T)).format(new Date())}catch(e){wd='';ds=new Date().toDateString()}
-    $('clock').innerHTML='<div class="tm">'+(c.h%12||12)+':'+ms+'<span class="ap">'+(c.h>=12?'PM':'AM')+'</span></div><div class="dt"><b>'+wd+'</b><span>'+ds+'</span></div>';
-    var m=c.h*60+c.m;if(force||m!==lastMin){lastMin=m;render()}
+    ck.wd.textContent=wd;ck.dd.textContent=ds;
   }
-
+  function tick(force){
+    var c=parts(),p=function(x){return (x<10?'0':'')+x};
+    if(!ck){
+      $('clock').innerHTML='<div class="tm"><span id="hm"></span><span class="sec" id="ss"></span><span class="ap" id="ap"></span></div><div class="dt"><b id="wd"></b><span id="dd"></span></div>';
+      ck={hm:$('hm'),ss:$('ss'),ap:$('ap'),wd:$('wd'),dd:$('dd'),s:''};
+    }
+    var hm=(c.h%12||12)+':'+p(c.m);if(ck.hm.textContent!==hm)ck.hm.textContent=hm;
+    var s=p(c.s);
+    if(ck.s!==s){ck.s=s;ck.ss.textContent=':'+s;ck.ss.classList.remove('pop');void ck.ss.offsetWidth;ck.ss.classList.add('pop')}
+    ck.ap.textContent=c.h>=12?'PM':'AM';
+    var m=c.h*60+c.m;if(force||m!==lastMin){lastMin=m;setDate();render()}
+  }
   function note(b,v){
     var i=b.sides.indexOf(v);if(i<0||b.sides.length<2)return '';
     var pre=b.sides.slice(0,i),post=b.sides.slice(i+1),t=[];
@@ -84,17 +99,19 @@ function startApp(D){
     var h='';
     SD.forEach(function(s){
       var p=buses.filter(function(b){return b.sides.indexOf(s.id)>=0}),nx=p.filter(function(b){return mins(b.time)>=n}).sort(byTime)[0];
-      h+='<button class="tile'+(nx&&mins(nx.time)-n<=5?' soon':'')+'" data-go="'+s.id+'"><span class="sm">Towards</span><span class="en">'+esc(s.en)+'</span><span class="ml">'+esc(s.ml)+'</span><span class="nx">'+(!p.length?'Timings coming soon':nx?'Next '+fmt(nx.time):'No more buses today')+'</span></button>';
+      h+='<button class="tile'+(nx&&mins(nx.time)-n<=5?' soon':'')+'" style="--c:'+(SC[s.id]||'#9aa0aa')+'" data-go="'+s.id+'"><span class="sm">Towards</span><span class="en">'+esc(s.en)+'</span><span class="ml">'+esc(s.ml)+'</span><span class="nx"><svg><use href="#clk"/></svg>'+(!p.length?'Timings coming soon':nx?'Next '+fmt(nx.time):'No more buses today')+'</span><svg class="dd"><use href="#d-'+s.id+'"/></svg><span class="chev"><svg><use href="#chv"/></svg></span></button>';
     });
     $('tiles').innerHTML=h+'<button class="tile wide" data-go="all"><span class="en">Full timetable</span><span class="nx">All buses, morning to night</span></button>';
   }
 
   function render(){
     var n=nowMins(),v=view;
-    $('home').hidden=!!v;$('page').hidden=!v;$('dock').hidden=!v;
+    $('home').hidden=!!v;$('page').hidden=!v;$('dock').hidden=!v;$('credit').hidden=!!v;
     if(!v){tiles(n);return}
     var p=pool();
     $('ptitle').textContent=v==='all'?'Full timetable':'Towards '+L(v);
+    $('page').style.setProperty('--c',SC[v]||'#9aa0aa');
+    $('bdu').setAttribute('href','#d-'+v);$('bd').style.display=v==='all'?'none':'';
     if(!p.length){$('next').hidden=true;$('count').textContent='';$('list').innerHTML='<li class="empty">Timings coming soon.</li>';return}
     $('next').hidden=false;
     var nb=p.filter(function(b){return mins(b.time)>=n}).sort(byTime)[0];
@@ -118,7 +135,7 @@ function startApp(D){
     $('list').innerHTML=h;
   }
 
-  function route(){var h=location.hash.replace('#','');view=(h==='all'||name[h])?h:'';buildQ();window.scrollTo(0,0);tick(true)}
+  function route(){var h=location.hash.replace('#','');view=(h==='all'||name[h])?h:'';buildQ();window.scrollTo(0,0);['home','page'].forEach(function(id){var e=$(id);e.classList.remove('enter');void e.offsetWidth;e.classList.add('enter')});var tl=$('tiles');tl.classList.add('anim');setTimeout(function(){tl.classList.remove('anim')},900);tick(true)}
   function setSheet(o){$('sheet').classList.toggle('open',o);$('scrim').classList.toggle('open',o);$('sheet').setAttribute('aria-hidden',o?'false':'true');document.body.style.overflow=o?'hidden':''}
   $('tiles').addEventListener('click',function(e){var t=e.target.closest('[data-go]');if(t)location.hash=t.getAttribute('data-go')});
   $('back').addEventListener('click',function(){if(history.length>1)history.back();else location.hash=''});
@@ -130,6 +147,17 @@ function startApp(D){
   document.addEventListener('keydown',function(e){if(e.key==='Escape')setSheet(false)});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)tick(true)});
   window.addEventListener('focus',function(){tick(true)});
+  var sl=$('slide'),kn=$('knob');
+  if(sl&&kn){
+    var x=0,drag=false,st=0,max=function(){return sl.clientWidth-kn.offsetWidth-8};
+    var set=function(v){x=Math.max(0,Math.min(v,max()));kn.style.transform='translateX('+x+'px)';sl.style.setProperty('--p',max()>0?x/max():0)};
+    var enter=function(){set(max());var sp=$('splash');sp.classList.add('go');setTimeout(function(){sp.hidden=true},750)};
+    kn.addEventListener('pointerdown',function(e){drag=true;st=e.clientX-x;kn.classList.add('d');if(kn.setPointerCapture)kn.setPointerCapture(e.pointerId)});
+    kn.addEventListener('pointermove',function(e){if(drag)set(e.clientX-st)});
+    var up=function(){if(!drag)return;drag=false;kn.classList.remove('d');if(x>max()*.8)enter();else set(0)};
+    kn.addEventListener('pointerup',up);kn.addEventListener('pointercancel',up);
+    sl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='ArrowRight'){e.preventDefault();enter()}});
+  }
   route();
   setInterval(tick,1000);
 }

@@ -1,6 +1,8 @@
+// Ezhilode Bus Timings | Designed & developed by Sreelal Sreedharan | (c) 2026 | github.com/sreelalin-arch/ezhilode-bus-timings
 package in.ezhilode.bustimings;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -28,7 +30,7 @@ public class MainActivity extends Activity {
                 .build();
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#010309"));
+        web.setBackgroundColor(Color.parseColor("#0b0c0e"));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -52,7 +54,7 @@ public class MainActivity extends Activity {
         });
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#010309"));
+        root.setBackgroundColor(Color.parseColor("#0b0c0e"));
         root.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -70,7 +72,7 @@ public class MainActivity extends Activity {
 
     private void showError(String msg) {
         web.loadDataWithBaseURL(null,
-                "<body style='background:#010309;color:#fff;font-family:sans-serif;padding:24px'>"
+                "<body style='background:#0b0c0e;color:#fff;font-family:sans-serif;padding:24px'>"
                         + "<h3>Could not open the app</h3><p>" + TextUtils.htmlEncode(msg) + "</p></body>",
                 "text/html", "utf-8", null);
     }
@@ -78,6 +80,11 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        else new AlertDialog.Builder(this)
+                .setTitle("Close app?")
+                .setMessage("Do you want to close Ezhilode Bus Timings?")
+                .setNegativeButton("No", null)
+                .setPositiveButton("Yes", (d, w) -> finish())
+                .show();
     }
 }
