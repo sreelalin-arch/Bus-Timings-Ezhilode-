@@ -182,3 +182,51 @@ option,optgroup{background:#1c1d20;color:#f2f6ff}
 .ci{color:#2dd4bf}
 
 .credit{font-size:.62rem;color:#6b7078;text-align:center;margin:12px 0 6px;letter-spacing:.05em}
+
+/* ---- v7: bigger tiles, map splash ---- */
+.tile{min-height:112px;padding-top:20px;padding-bottom:18px}
+.tile .en{font-size:1.2rem}
+.dd{width:66px;height:66px;right:60px}
+#splash{flex-direction:column;justify-content:flex-start;align-items:center;padding:calc(40px + env(safe-area-inset-top,0px)) 0 calc(108px + env(safe-area-inset-bottom,0px))}
+#splash .sp{margin:0 0 6px}
+.spb{width:60px;height:60px}.s1{font-size:2.3rem;line-height:1.1}.s2{font-size:1.5rem}
+#splash .map{flex:1;min-height:0;width:100%;max-width:520px;padding:0 10px;animation:fadein 1.2s .4s both}
+
+/* ---- v8: refined front page ---- */
+body{background:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.6px) 0 0/22px 22px,radial-gradient(90% 38% at 95% 0,rgba(255,255,255,.08),transparent 65%),linear-gradient(180deg,#0f1012 0,#17181b 50%,#0b0c0e 100%);background-attachment:fixed;background-color:#0b0c0e}
+.wh{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 12px}.wh h2{font-size:1.25rem}
+#hn{margin-bottom:18px}
+.tile{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:14px;padding:14px;min-height:0;border-left-width:4px;text-align:left}
+.tb{width:66px;height:66px;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.06);background:color-mix(in srgb,var(--c) 15%,transparent);border:1px solid rgba(255,255,255,.14);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.tile .dd{position:static;transform:none;width:48px;height:48px;opacity:1;color:var(--c)}
+.tile .tt{min-width:0}
+.tile .sm{font-size:.62rem}.tile .en{font-size:1.15rem;line-height:1.2}.tile .ml{font-size:.85rem}
+.tn{text-align:right}.nt{display:block;font-weight:700;font-size:1rem;color:#fff;white-space:nowrap}.ns{display:block;font-size:.74rem;color:var(--c);white-space:nowrap}
+.tile .chev{position:static;transform:none;width:32px;height:32px}
+.tile.wide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:16px;border-left-width:1px;text-align:center}
+.tile.wide .nx{margin:0;font-size:.8rem}
+
+/* ---- v9: travelling light + new welcome page ---- */
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.hero.soon,li.soon details,.tile.soon{animation:none;box-shadow:none;border-color:rgba(74,222,128,.3);position:relative}
+.hero.soon::after,li.soon details::after,.tile.soon::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--a),transparent 0 62%,rgba(74,222,128,.25) 80%,#4ade80 94%,#eafff1 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;filter:drop-shadow(0 0 3px rgba(74,222,128,.7));animation:spin 2.4s linear infinite}
+#splash{justify-content:flex-start;align-items:center;padding:calc(44px + env(safe-area-inset-top,0px)) 0 calc(110px + env(safe-area-inset-bottom,0px))}
+#splash .sp{margin:0}
+.s1{font-size:3.1rem;font-weight:800;letter-spacing:-.03em;line-height:1;font-style:normal}
+.s2{font-size:1.25rem;font-weight:500;letter-spacing:.32em;text-transform:uppercase;color:#c9ced6;font-style:normal;margin-top:8px}
+.s3{font-size:1.05rem;color:#8b919b;margin-top:6px}
+.hero2{flex:1;min-height:0;width:100%;max-width:440px;animation:fadein 1.2s .3s both}
+.dash{animation:dashmove .9s linear infinite}
+@keyframes dashmove{to{stroke-dashoffset:-24}}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.beams{animation:beamp 2.4s ease-in-out infinite}
+@keyframes beamp{50%{opacity:.55}}
+.rail{width:100%;overflow:hidden;margin-top:8px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.track{display:flex;width:max-content;animation:marq 26s linear infinite}
+@keyframes marq{to{transform:translateX(-50%)}}
+.rb{display:flex;flex-direction:column;align-items:center;gap:6px;margin-right:22px}
+.rc{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--c);background:rgba(255,255,255,.05)}
+.rc svg{width:36px;height:36px;color:var(--c)}
+.rn{font-size:.68rem;color:#aeb4be;letter-spacing:.04em}

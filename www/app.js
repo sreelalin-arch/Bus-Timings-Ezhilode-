@@ -95,15 +95,18 @@ function startApp(D){
       (b.status==='verified'?'<span class="badge v">Verified</span>':'<span class="badge u">Unverified</span>')+'</summary><div class="det">'+det+'</div></details></li>';
   }
 
+  function ago(d){return d===0?'now':d<60?'in '+d+' min':'in '+Math.floor(d/60)+' h '+(d%60)+' min'}
   function tiles(n){
     var h='';
     SD.forEach(function(s){
-      var p=buses.filter(function(b){return b.sides.indexOf(s.id)>=0}),nx=p.filter(function(b){return mins(b.time)>=n}).sort(byTime)[0];
-      h+='<button class="tile'+(nx&&mins(nx.time)-n<=5?' soon':'')+'" style="--c:'+(SC[s.id]||'#9aa0aa')+'" data-go="'+s.id+'"><span class="sm">Towards</span><span class="en">'+esc(s.en)+'</span><span class="ml">'+esc(s.ml)+'</span><span class="nx"><svg><use href="#clk"/></svg>'+(!p.length?'Timings coming soon':nx?'Next '+fmt(nx.time):'No more buses today')+'</span><svg class="dd"><use href="#d-'+s.id+'"/></svg><span class="chev"><svg><use href="#chv"/></svg></span></button>';
+      var p=buses.filter(function(b){return b.sides.indexOf(s.id)>=0}),nx=p.filter(function(b){return mins(b.time)>=n}).sort(byTime)[0],d=nx?mins(nx.time)-n:0;
+      h+='<button class="tile'+(nx&&d<=5?' soon':'')+'" style="--c:'+(SC[s.id]||'#9aa0aa')+'" data-go="'+s.id+'"><span class="tb"><svg class="dd"><use href="#d-'+s.id+'"/></svg></span><span class="tt"><span class="sm">Towards</span><span class="en">'+esc(s.en)+'</span><span class="ml">'+esc(s.ml)+'</span></span><span class="tn">'+(!p.length?'<span class="nt">Coming soon</span>':nx?'<span class="nt">'+fmt(nx.time)+'</span><span class="ns">'+ago(d)+'</span>':'<span class="nt">Done today</span><span class="ns">no more buses</span>')+'</span><span class="chev"><svg><use href="#chv"/></svg></span></button>';
     });
-    $('tiles').innerHTML=h+'<button class="tile wide" data-go="all"><span class="en">Full timetable</span><span class="nx">All buses, morning to night</span></button>';
+    $('tiles').innerHTML=h+'<button class="tile wide" data-go="all"><span class="en">Full timetable</span><span class="nx">All '+buses.length+' buses, morning to night</span></button>';
+    var nb=buses.filter(function(b){return mins(b.time)>=n}).sort(byTime)[0],hn=$('hn');
+    if(nb){var dd=mins(nb.time)-n;hn.classList.toggle('soon',dd<=5);hn.innerHTML='<div class="muted">Next bus passing Ezhilode</div><div class="big">'+fmt(nb.time)+' <span class="muted">('+ago(dd)+')</span></div><div>'+esc(nb.places.join(' | '))+(nb.busName||nb.operator?' <span class="muted">'+esc([nb.busName,nb.operator].filter(Boolean).join(' · '))+'</span>':'')+'</div>'+(nb.sides.length?'<div class="muted">Towards '+esc(nb.sides.map(L).join(', '))+'</div>':'')}
+    else{hn.classList.remove('soon');hn.innerHTML='<div class="muted">Next bus passing Ezhilode</div><div>No more buses in the timetable today.</div>'}
   }
-
   function render(){
     var n=nowMins(),v=view;
     $('home').hidden=!!v;$('page').hidden=!v;$('dock').hidden=!v;$('credit').hidden=!!v;
